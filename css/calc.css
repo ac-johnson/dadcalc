@@ -1,0 +1,254 @@
+/* DadCalc 11C: calculator face, back and page layout.
+   The calculator is laid out on a fixed 1000 x 640 design canvas which
+   is scaled to fit the screen by js/main.js. */
+
+:root {
+  --gold: #e9a23b;
+  --gold-key: #dfa12a;
+  --blue: #4bbcc4;
+  --blue-key: #3fb2b9;
+  --key-label: #ececec;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  margin: 0; height: 100%; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, #4a4a4a 0%, #262626 60%, #151515 100%);
+  font-family: "Helvetica Neue", Helvetica, Arial, "Roboto", sans-serif;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+  overscroll-behavior: none;
+}
+
+#stage {
+  position: fixed; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  perspective: 2200px;
+}
+
+#scaler {
+  width: 1000px; height: 640px; flex: none;
+  transform-origin: center center;
+}
+
+#card {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.9s cubic-bezier(.45,.05,.3,1);
+}
+#card.flipped { transform: rotateY(180deg); }
+
+.face {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+}
+.face.back { transform: rotateY(180deg); }
+
+/* ------------------------------------------------------------- case */
+.case {
+  position: absolute; inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #0d0d0d 0, #232323 1.6%, #161616 3%, #161616 97%, #232323 98.4%, #0d0d0d 100%);
+  box-shadow: 0 18px 40px rgba(0,0,0,.65), 0 3px 6px rgba(0,0,0,.6), inset 0 0 0 1px #2c2c2c;
+  overflow: hidden;
+}
+
+.topband {
+  position: absolute; left: 26px; right: 26px; top: 0; height: 186px;
+  border-radius: 12px 12px 0 0;
+  background:
+    repeating-linear-gradient(90deg, rgba(255,255,255,.05) 0 1px, rgba(0,0,0,.035) 1px 3px, rgba(255,255,255,.03) 3px 4px),
+    linear-gradient(180deg, #d9d8d3 0%, #c4c3bd 40%, #b3b2ac 100%);
+  box-shadow: inset 0 2px 1px rgba(255,255,255,.6), inset 0 -3px 3px rgba(0,0,0,.25), 0 3px 4px rgba(0,0,0,.6);
+}
+
+.lcd-bezel {
+  position: absolute; left: 126px; top: 36px; width: 540px; height: 138px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #8f8e89, #d7d6d0 22%, #c9c8c2 80%, #e6e5df);
+  box-shadow: inset 0 2px 3px rgba(0,0,0,.45), 0 1px 0 rgba(255,255,255,.7);
+  padding: 15px 22px;
+}
+.lcd {
+  width: 100%; height: 100%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #aaa995 0%, #bdbca8 30%, #b9b8a3 100%);
+  box-shadow: inset 0 3px 7px rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.3);
+  display: flex; align-items: center; justify-content: center;
+}
+#lcd { width: 90%; height: 84%; overflow: visible; margin-top: 4%; }
+#lcd .seg { fill: rgba(30,32,28,.012); }
+#lcd .seg.on { fill: #22241f; }
+#lcd .ann { font: 600 8.5px Arial, sans-serif; fill: rgba(30,32,28,0); letter-spacing: .3px; }
+#lcd .ann.on { fill: #22241f; }
+.lcd.blink #lcd .seg.on { animation: blink 0.5s steps(1) infinite; }
+.lcd.running #lcd .seg.on { animation: blink 0.35s steps(1) infinite; }
+@keyframes blink { 50% { fill: rgba(30,32,28,.06); } }
+
+.engraving {
+  position: absolute; left: 690px; top: 26px; width: 172px; height: 120px;
+  display: flex; align-items: center; justify-content: center; text-align: left;
+  font-family: "Segoe Print", "Bradley Hand", "Dancing Script", "Comic Sans MS", cursive;
+  font-size: 30px; line-height: 1.12; color: #ecebe6;
+  text-shadow: -1px -1px 0 rgba(0,0,0,.45), 1px 1px 0 rgba(255,255,255,.35);
+  transform: rotate(-2deg);
+  white-space: pre-line; overflow: hidden;
+}
+
+.badge {
+  position: absolute; left: 870px; top: 34px; width: 74px; height: 76px;
+  background: linear-gradient(160deg, #2b2b2b, #0c0c0c);
+  border-radius: 4px; box-shadow: inset 0 0 0 2px #444, 0 1px 2px rgba(0,0,0,.6);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  cursor: pointer; touch-action: none;
+}
+.badge .logo {
+  width: 52px; height: 40px; border-radius: 8px;
+  background: linear-gradient(180deg, #f2f2f2, #9c9c9c);
+  display: flex; align-items: center; justify-content: center;
+}
+.badge .logo span {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #121212; color: #e9e9e9;
+  font: italic 700 19px/34px Georgia, "Times New Roman", serif; text-align: center;
+  letter-spacing: -1px;
+}
+.badge .model {
+  font: 800 16px/1 Arial, sans-serif; color: #111;
+  background: linear-gradient(180deg, #eee, #a9a9a9);
+  padding: 1px 6px; border-radius: 3px; letter-spacing: 1px;
+}
+.badge.charging { animation: wiggle 0.15s linear infinite; }
+@keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-3deg); } 75% { transform: rotate(3deg); } }
+
+/* ------------------------------------------------------------- keyboard */
+.keyboard {
+  position: absolute; left: 34px; right: 34px; top: 194px; bottom: 16px;
+  border: 1.5px solid #8f8f8a; border-bottom: none;
+  border-radius: 3px 3px 0 0;
+  background: #121212;
+}
+.brand {
+  position: absolute; left: -2px; right: -2px; bottom: -8px; height: 16px;
+  display: flex; align-items: center;
+}
+.brand span {
+  color: #d8d8d4; font: 700 19px/1 Arial, sans-serif; letter-spacing: 12.5px;
+  padding: 0 6px 0 14px; background: #161616; white-space: nowrap;
+}
+.brand::before {
+  content: ""; position: absolute; left: 0; top: 4px; width: 9px; height: 9px;
+  background: #8f8f8a;
+}
+.brand i {
+  flex: 1; height: 9px; margin-left: 2px;
+  background: linear-gradient(180deg, #e1e0db, #9a9994);
+}
+
+.clear-bracket {
+  position: absolute; left: 122px; width: 342px; top: 211px; height: 10px;
+  border: 1.5px solid var(--gold); border-bottom: none;
+}
+.clear-bracket span {
+  position: absolute; left: 50%; top: -9px; transform: translateX(-50%);
+  background: #121212; color: var(--gold); padding: 0 4px;
+  font: 700 13px/1 Arial, sans-serif; letter-spacing: .5px;
+}
+
+#keys { position: absolute; inset: 0; }
+
+.kcell {
+  position: absolute; width: 72px; height: 82px;
+}
+.flabel {
+  position: absolute; left: -12px; right: -12px; top: 0; height: 18px;
+  color: var(--gold); text-align: center; white-space: nowrap;
+  font: 600 15px/18px Arial, sans-serif; letter-spacing: .2px;
+}
+.flabel sup, .glabel sup { font-size: 70%; line-height: 0; }
+.swap {
+  display: inline-block; font-size: 52%; line-height: .62; vertical-align: 1px;
+  text-align: center; font-weight: 800; margin: 0 1px;
+}
+
+.key {
+  position: absolute; left: 0; top: 20px; width: 72px; height: 60px;
+  border-radius: 6px; cursor: pointer; touch-action: none;
+  background: #050505;
+  box-shadow: 0 0 0 2px #050505, 0 3px 0 2px #000, 0 4px 5px 2px rgba(0,0,0,.7);
+  transition: transform .04s;
+}
+.key .top {
+  position: absolute; left: 2px; right: 2px; top: 1px; height: 41px;
+  border-radius: 5px 5px 2px 2px;
+  background: linear-gradient(180deg, #3a3a3a 0%, #262626 12%, #1d1d1d 70%, #161616 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), inset 0 -2px 2px rgba(0,0,0,.6);
+  color: var(--key-label);
+  display: flex; align-items: center; justify-content: center;
+  font: 700 27px/1 Arial, "Helvetica Neue", sans-serif; letter-spacing: -.5px;
+}
+.key .front {
+  position: absolute; left: 3px; right: 3px; top: 42px; height: 16px;
+  border-radius: 1px 1px 4px 4px;
+  background: linear-gradient(180deg, #121212, #050505);
+  color: var(--blue); text-align: center; white-space: nowrap;
+  font: 700 13px/16px Arial, sans-serif;
+}
+.key.num .top { font-size: 33px; }
+.key.op .top { font-size: 36px; }
+.key .top sup { font-size: 62%; vertical-align: 0; position: relative; top: -.55em; margin-left: 1px; }
+.key .top sub { font-size: 62%; vertical-align: 0; position: relative; top: .3em; }
+.key .top i, .flabel i, .front i { font-family: Georgia, "Times New Roman", serif; font-style: italic; }
+.key .top .swap { font-size: 50%; }
+.sqrt { position: relative; font-size: 24px; }
+.sqrt .ov { border-top: 2.5px solid currentColor; padding: 0 1px; margin-left: -1px; }
+.arrow { font-size: 30px; font-weight: 900; }
+.dot { font-size: 22px; }
+.bar { text-decoration: overline; font-style: italic; font-family: Georgia, serif; }
+.hat { position: relative; font-style: italic; font-family: Georgia, serif; }
+.hat::before { content: "^"; position: absolute; left: 1px; top: -9px; font-size: 12px; font-style: normal; }
+
+.key.f .top { background: linear-gradient(180deg, #f3c25a, #dfa12a 40%, #c98d1d); color: #3a2a06; font-family: Georgia, serif; font-style: italic; font-size: 28px; }
+.key.f .front { background: linear-gradient(180deg, #b77f17, #8d6010); }
+.key.g .top { background: linear-gradient(180deg, #7fd5da, #3fb2b9 40%, #2f9aa1); color: #0b3a3d; font-family: Georgia, serif; font-style: italic; font-size: 28px; }
+.key.g .front { background: linear-gradient(180deg, #2a8a90, #1d6a6f); }
+.key.on .top { font-size: 22px; }
+
+.key.enter { height: 162px; }
+.key.enter .top {
+  height: 142px; writing-mode: vertical-rl; text-orientation: upright;
+  font-size: 24px; letter-spacing: -2px;
+}
+.key.enter .front { top: 143px; }
+
+.key.down { transform: translateY(3px); box-shadow: 0 0 0 2px #050505, 0 1px 0 2px #000, 0 1px 2px 2px rgba(0,0,0,.7); }
+.key.down .top { filter: brightness(.82); }
+
+/* ------------------------------------------------------------- back */
+.back .case-back {
+  position: absolute; inset: 0; border-radius: 16px;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(255,255,255,.05), transparent 60%),
+    repeating-radial-gradient(circle at 10% 10%, rgba(255,255,255,.015) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #2a2a2a, #1d1d1d);
+  box-shadow: 0 18px 40px rgba(0,0,0,.65), 0 3px 6px rgba(0,0,0,.6), inset 0 0 0 2px #333;
+  overflow: hidden;
+}
+#backside, #backside svg { width: 100%; height: 100%; display: block; }
+
+/* ------------------------------------------------------------- chrome */
+#flip {
+  position: fixed; right: max(10px, env(safe-area-inset-right)); bottom: 10px;
+  width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid #555; background: rgba(40,40,40,.85); color: #ddd;
+  display: flex; align-items: center; justify-content: center; cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,.5); padding: 0; z-index: 5;
+}
+#flip svg { width: 24px; height: 24px; fill: currentColor; }
+#flip:active { transform: scale(.94); }
+
+#rotate-hint {
+  display: none; position: fixed; left: 0; right: 0; top: 14px;
+  text-align: center; color: #bbb; font-size: 15px;
+}
+@media (orientation: portrait) { #rotate-hint { display: block; } }

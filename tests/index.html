@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>DadCalc engine tests</title>
+<style>
+  body { font: 14px/1.4 system-ui, sans-serif; margin: 2em; }
+  .ok { color: #187a2f; } .fail { color: #b3261e; font-weight: bold; }
+  #summary { font-size: 1.3em; margin-bottom: 1em; }
+</style>
+</head>
+<body>
+<div id="summary">Running…</div>
+<ol id="list"></ol>
+<script type="module">
+  const list = document.getElementById('list');
+  const summary = document.getElementById('summary');
+  try {
+    const { default: results } = await import('./engine.test.js');
+    let fails = 0;
+    for (const r of results) {
+      const li = document.createElement('li');
+      li.className = r.ok ? 'ok' : 'fail';
+      li.textContent = (r.ok ? 'PASS ' : 'FAIL ') + r.name + (r.ok ? '' : ' — ' + r.msg);
+      list.appendChild(li);
+      if (!r.ok) fails++;
+    }
+    summary.textContent = `${results.length - fails}/${results.length} passed`;
+    summary.className = fails ? 'fail' : 'ok';
+  } catch (e) {
+    summary.textContent = 'LOAD ERROR: ' + e.message + '\n' + e.stack;
+    summary.className = 'fail';
+  }
+</script>
+</body>
+</html>

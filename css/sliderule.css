@@ -1,0 +1,45 @@
+/* Secret slide rule overlay */
+#sliderule {
+  position: fixed; inset: 0; z-index: 20;
+  background:
+    repeating-linear-gradient(92deg, rgba(0,0,0,.08) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, #5a3b22, #3b2513);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  transform: translateY(105%);
+  transition: transform .45s cubic-bezier(.2,.8,.25,1);
+  touch-action: none;
+}
+#sliderule.open { transform: translateY(0); }
+#sliderule.hidden { display: none; }
+
+#sr-svg {
+  width: 100%; flex: 1; min-height: 0; display: block;
+  touch-action: none;
+}
+
+.sr-toolbar {
+  position: absolute; top: 8px; right: max(10px, env(safe-area-inset-right)); left: max(10px, env(safe-area-inset-left));
+  display: flex; gap: 8px; align-items: center; justify-content: flex-end; z-index: 2;
+}
+.sr-title {
+  margin-right: auto; color: #f0dcc0; font: italic 600 18px Georgia, serif; letter-spacing: 1px;
+  text-shadow: 0 1px 2px #000;
+}
+.sr-toolbar button {
+  width: 40px; height: 40px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.25); background: rgba(0,0,0,.35); color: #f3e6d2;
+  font-size: 20px; line-height: 1; cursor: pointer; padding: 0;
+}
+.sr-toolbar button:active { transform: scale(.94); }
+
+#sr-readout {
+  position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+  color: #ffe9c4; background: rgba(0,0,0,.45); border-radius: 6px; padding: 4px 10px;
+  font: 600 15px/1.2 ui-monospace, Menlo, Consolas, monospace; white-space: pre; z-index: 1;
+}
+#sr-readout.hidden { display: none; }
+
+.sr-hint {
+  position: absolute; bottom: 6px; left: 0; right: 0; text-align: center;
+  color: rgba(240,220,192,.7); font: 13px Arial, sans-serif;
+}

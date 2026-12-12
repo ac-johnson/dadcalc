@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>DadCalc UI smoke test</title>
+<style>body{font:14px system-ui;margin:1em} iframe{width:1000px;height:640px;border:0} .ok{color:#187a2f}.fail{color:#b3261e;font-weight:bold}</style>
+</head>
+<body>
+<div id="summary">Running…</div><ol id="list"></ol>
+<iframe id="f" src="../index.html?uitest"></iframe>
+<script type="module">
+const f = document.getElementById('f');
+const list = document.getElementById('list');
+const results = [];
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function check(name, cond, info = '') { results.push({ name, ok: !!cond, info }); }
+await new Promise((r) => f.addEventListener('load', r));
+await sleep(300);
+const w = f.contentWindow; const d = f.contentDocument;
+w.localStorage.clear();
+const calc = w.dadcalc;
+const key = (k) => d.querySelector(`.key[data-k="${k}"]`);
+async function tap(k, hold = 20) {
+  const el = key(k);
+  const o = { bubbles: true, pointerId: 1, isPrimary: true, pointerType: 'touch' };
+  el.dispatchEvent(new w.PointerEvent('pointerdown', o));
+  await sleep(hold);
+  el.dispatchEvent(new w.PointerEvent('pointerup', o));
+  await sleep(10);
+}
+const lit = () => [...d.querySelectorAll('#lcd .seg.on')].length;
+
+for (const k of [2, 36, 3, 40]) await tap(k);
+check('2 ENTER 3 + = 5 via touch', calc.st.x === 5, calc.st.x);
+check('LCD shows lit segments', lit() > 10, lit());
+// f annunciator
+await tap(42);
+check('f annunciator lights', d.querySelector('#lcd .ann.on')?.textContent === 'f');
+await tap(42); await tap(43); await tap(43); // f f g g -> cancel? (g pending)
+await tap(35); // g CLx
+check('g CLx clears X', calc.st.x === 0);
+// program run: g P/R, f LBL A, 2, ×, g RTN, g P/R ; 21 f A -> 42
+for (const k of [43, 31, 42, 21, 11, 2, 20, 43, 32, 43, 31]) await tap(k);
+for (const k of [2, 1, 42, 11]) await tap(k);
+await sleep(500);
+check('program runs from touch (21 f A = 42)', calc.st.x === 42, calc.st.x);
+check('state saved to localStorage', (w.localStorage.getItem('dadcalc.state') || '').includes('"prog"'));
+// flip
+d.getElementById('flip').click();
+await sleep(50);
+check('flip toggles back', d.getElementById('card').classList.contains('flipped'));
+d.getElementById('flip').click();
+// long press badge opens slide rule
+const badge = d.getElementById('badge');
+badge.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerId: 2 }));
+await sleep(1400);
+badge.dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true, pointerId: 2 }));
+await sleep(600);
+const sr = d.getElementById('sliderule');
+check('long-press badge opens slide rule', !sr.classList.contains('hidden') && sr.classList.contains('open'), sr.className + ' badge:' + badge.className);
+// short press should not
+d.getElementById('sr-close').click();
+await sleep(600);
+badge.dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerId: 3 }));
+await sleep(200);
+badge.dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true, pointerId: 3 }));
+await sleep(1300);
+check('short press does not open slide rule', sr.classList.contains('hidden'));
+// ON + − memory reset
+key(41).dispatchEvent(new w.PointerEvent('pointerdown', { bubbles: true, pointerId: 4 }));
+await tap(30);
+key(41).dispatchEvent(new w.PointerEvent('pointerup', { bubbles: true, pointerId: 4 }));
+await sleep(20);
+check('ON + − resets memory (Pr Error)', calc.error === 'Pr' && calc.st.prog.length === 0);
+w.localStorage.clear();
+
+let fails = 0;
+for (const r of results) {
+  const li = document.createElement('li');
+  li.className = r.ok ? 'ok' : 'fail';
+  li.textContent = (r.ok ? 'PASS ' : 'FAIL ') + r.name + (r.ok ? '' : ' — got ' + r.info);
+  list.appendChild(li);
+  if (!r.ok) fails++;
+}
+const s = document.getElementById('summary');
+s.textContent = `${results.length - fails}/${results.length} passed`;
+s.className = fails ? 'fail' : 'ok';
+</script>
+</body>
+</html>

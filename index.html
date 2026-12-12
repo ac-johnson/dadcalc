@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#1a1a1a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="description" content="An RPN scientific programmable calculator in the style of the classic HP-11C.">
+<title>DadCalc 11C</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/calc.css">
+<link rel="stylesheet" href="css/sliderule.css">
+</head>
+<body>
+<div id="stage">
+  <div id="scaler">
+    <div id="card">
+      <!-- FRONT -->
+      <div class="face front">
+        <div class="case">
+          <div class="topband">
+            <div class="lcd-bezel">
+              <div class="lcd"><svg id="lcd" aria-label="display"></svg></div>
+            </div>
+            <div id="engraving" class="engraving" title="Hold to engrave a name"></div>
+            <div id="badge" class="badge" aria-hidden="true">
+              <div class="logo"><span>hp</span></div>
+              <div class="model">11C</div>
+            </div>
+          </div>
+          <div class="keyboard">
+            <div class="clear-bracket"><span>CLEAR</span></div>
+            <div id="keys"></div>
+            <div class="brand"><span>HEWLETT·PACKARD</span><i></i></div>
+          </div>
+        </div>
+      </div>
+      <!-- BACK -->
+      <div class="face back"><div id="backside"></div></div>
+    </div>
+  </div>
+  <button id="flip" aria-label="Flip calculator" title="Flip over">
+    <svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 1-7.4 5H2l3.5-4L9 9H6.7A6 6 0 1 0 12 6z"/></svg>
+  </button>
+  <div id="rotate-hint">Turn your phone sideways ↻</div>
+</div>
+
+<div id="sliderule" class="hidden" aria-hidden="true">
+  <div class="sr-toolbar">
+    <span class="sr-title">Slide Rule</span>
+    <button id="sr-zoom" title="Zoom">⊕</button>
+    <button id="sr-read" title="Show cursor reading">?</button>
+    <button id="sr-reset" title="Reset">⟲</button>
+    <button id="sr-close" title="Close">✕</button>
+  </div>
+  <div id="sr-readout" class="hidden"></div>
+  <svg id="sr-svg"></svg>
+  <div class="sr-hint">Drag the middle slide or the glass cursor · drag the body to scroll</div>
+</div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
