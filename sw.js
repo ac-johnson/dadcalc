@@ -1,6 +1,6 @@
 // Service worker: cache everything so the calculator works offline.
 // Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'dadcalc-v1';
+const VERSION = 'dadcalc-v2';
 const FILES = [
   './',
   'index.html',

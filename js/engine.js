@@ -103,8 +103,9 @@ export class Calc {
   }
 
   // ---------- persistence ----------
+  // Saving must not disturb a number being typed: X already holds the
+  // value typed so far, so just snapshot the state.
   serialize() {
-    if (this.entry) this.finalizeEntry();
     return JSON.stringify(this.st);
   }
 

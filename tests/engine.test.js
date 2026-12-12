@@ -311,6 +311,22 @@ test('serialize/restore keeps program and registers', () => {
   keys(d, '21 f A');
   eq(d.st.x, 42); eq(d.st.regs[4], 7);
 });
+test('saving mid-entry does not end the number (3 · 5)', () => {
+  const c = keys(fresh(), '3');
+  c.serialize();
+  keys(c, '.');
+  c.serialize();
+  keys(c, '5');
+  eq(c.st.x, 3.5);
+  eq(disp(c), ' 3.5');
+});
+test('restoring saved mid-entry state keeps the value', () => {
+  const c = keys(fresh(), '1 ENTER 4 2');
+  const d = new Calc();
+  d.restore(c.serialize());
+  keys(d, '+');
+  eq(d.st.x, 43);
+});
 test('RAN# reproducible from seed', () => {
   const a = keys(fresh(), '. 5 STO ENTER f ENTER');
   const b = keys(fresh(), '5 STO ENTER f ENTER');
