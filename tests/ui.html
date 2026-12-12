@@ -33,6 +33,9 @@ await tap(42); await tap(35); // CLEAR PREFIX (no-op) to start clean
 for (const k of [3, 48, 5]) { await tap(k, 60); await sleep(300); }
 check('3 · 5 typed slowly gives 3.5', calc.st.x === 3.5 && calc.entry !== null, calc.st.x);
 await tap(43); await tap(35); // g CLx
+for (const k of [1, 2, 3]) { await tap(k, 60); await sleep(300); }
+check('1 2 3 typed slowly gives 123 (one number)', calc.st.x === 123 && calc.st.y === 0, `x=${calc.st.x} y=${calc.st.y}`);
+await tap(43); await tap(35); // g CLx
 for (const k of [2, 36, 3, 40]) await tap(k);
 check('2 ENTER 3 + = 5 via touch', calc.st.x === 5, calc.st.x);
 check('LCD shows lit segments', lit() > 10, lit());
