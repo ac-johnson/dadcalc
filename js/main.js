@@ -245,6 +245,15 @@ longPress(badge, 1200,
 
 // ---------------------------------------------------------------- PWA
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  // When an updated version takes over, reload once so it's used right away.
+  const hadController = !!navigator.serviceWorker.controller;
+  let reloading = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController || reloading) return;
+    reloading = true;
+    saveNow();
+    location.reload();
+  });
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
 }
 

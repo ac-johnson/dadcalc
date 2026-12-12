@@ -1,6 +1,8 @@
-// Service worker: cache everything so the calculator works offline.
-// Bump VERSION whenever any file changes so phones pick up the update.
-const VERSION = 'dadcalc-v2';
+// Service worker: works offline, but always prefers fresh files when online.
+// Strategy: network-first (revalidating past the browser's HTTP cache),
+// falling back to the offline copy when there is no connection.
+// Bump VERSION whenever files change.
+const VERSION = 'dadcalc-v3';
 const FILES = [
   './',
   'index.html',
@@ -19,7 +21,12 @@ const FILES = [
 ];
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(VERSION).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  // cache: 'reload' skips the HTTP cache so we never store stale copies
+  event.waitUntil(
+    caches.open(VERSION)
+      .then((c) => c.addAll(FILES.map((u) => new Request(u, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
+  );
 });
 
 self.addEventListener('activate', (event) => {
@@ -31,8 +38,17 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request, { ignoreSearch: true }).then((hit) => hit || fetch(event.request)),
-  );
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  event.respondWith((async () => {
+    const cache = await caches.open(VERSION);
+    try {
+      const fresh = await fetch(req, { cache: 'no-cache' });
+      if (fresh.ok) cache.put(req, fresh.clone());
+      return fresh;
+    } catch (e) {
+      const hit = await cache.match(req, { ignoreSearch: true });
+      return hit || Response.error();
+    }
+  })());
 });
